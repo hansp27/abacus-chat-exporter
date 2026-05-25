@@ -249,18 +249,25 @@ flowchart LR
 
 ## 🚀 Quick Start
 
-### Export Chats
+Complete [Setup](#setup) once, then export chats:
 
-**Export all chats from all projects:**
+**Linux / macOS:**
 
 ```bash
-cd ~/programs/abacus-chat-exporter
+cd abacus-chat-exporter
 source venv/bin/activate
-export ABACUS_API_KEY="your-key"
-
-# Run the export
 ./scripts/export/export_all.sh
 ```
+
+**Windows (PowerShell):**
+
+```powershell
+cd abacus-chat-exporter
+.\venv\Scripts\Activate.ps1
+python scripts/export/bulk_export_all_deployment_conversations.py
+```
+
+The export scripts read `ABACUS_API_KEY` from a `.env` file in the project root (see Setup). Shell wrappers on Linux/macOS load `.env` automatically as well.
 
 ### ⚠️ Important: Do You Have Chats to Export?
 
@@ -300,30 +307,57 @@ Automates bulk PDF uploads to Abacus.AI with three-stage processing:
 
 ## Setup
 
-### 1. Install Dependencies
+### 1. Create a virtual environment and install dependencies
 
-The project includes a pre-configured Python 3.13 virtual environment. Activate it:
+The repository does not include a virtual environment. Create one locally (Python 3.10+ recommended):
 
-```bash
-cd ~/programs/abacus-chat-exporter
-source venv/bin/activate
-```
-
-Or if starting fresh:
+**Linux / macOS:**
 
 ```bash
+cd abacus-chat-exporter
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Get Your API Key
+**Windows (PowerShell):**
+
+```powershell
+cd abacus-chat-exporter
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Activate the virtual environment in each new terminal session before running scripts:
+
+- Linux / macOS: `source venv/bin/activate` (or `source scripts/utils/activate.sh`)
+- Windows: `.\venv\Scripts\Activate.ps1`
+
+### 2. Configure your API key
+
+Copy the example env file and add your key:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```
+ABACUS_API_KEY=your-api-key-here
+DEPLOYMENT_ID=your-deployment-id-here  # optional, for single-deployment exports
+```
+
+Python export scripts load `.env` from the project root automatically. You can still set `ABACUS_API_KEY` in the shell instead; an existing environment variable takes precedence.
+
+### 3. Get your API key
 
 1. Log into Abacus.AI
 2. Navigate to **Settings → Profile & Billing**
 3. Enable API metering
 4. Go to **API Keys Dashboard** and create a new key
-5. Save your key securely
+5. Add the key to your `.env` file
 
 ## Usage
 
@@ -332,7 +366,6 @@ pip install -r requirements.txt
 Export all your Data Science Copilot chat sessions:
 
 ```bash
-export ABACUS_API_KEY="your-api-key-here"
 python scripts/export/bulk_export_ai_chat.py
 ```
 
@@ -345,8 +378,7 @@ This will create a folder `abacus_ai_chat_exports/` containing:
 Export conversations from a specific deployed assistant:
 
 ```bash
-export ABACUS_API_KEY="your-api-key-here"
-export DEPLOYMENT_ID="your-deployment-id"
+# Set DEPLOYMENT_ID in .env, or export it for this session
 python scripts/export/bulk_export_deployment_convos.py
 ```
 
@@ -410,7 +442,6 @@ If the export script reports "No chat sessions found":
 1. **Run the discovery tool:**
    ```bash
    source venv/bin/activate
-   export ABACUS_API_KEY="your-key"
    python scripts/diagnostic/discover_chats.py
    ```
 
@@ -426,7 +457,7 @@ If the export script reports "No chat sessions found":
 
 ### Authentication Issues
 
-- Verify your API key is correct
+- Verify your API key in `.env` or the environment
 - Ensure API metering is enabled in your account
 - Check that the key has not expired
 

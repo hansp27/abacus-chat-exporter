@@ -3,11 +3,12 @@
 Export ALL deployment conversations from ALL projects
 
 Usage:
-    export ABACUS_API_KEY="your-key"
     python bulk_export_all_deployment_conversations.py
 
+Configuration:
+    ABACUS_API_KEY is read from the environment or a .env file in the project root.
+
 Environment variables:
-    ABACUS_API_KEY          Required API key
     EXPORT_DELAY_SECONDS    Pause between conversations (default: 0)
     EXPORT_MAX_RETRIES      Retries for rate limits / transient errors (default: 6)
     EXPORT_REQUEST_TIMEOUT_SECONDS  Per API call timeout (default: 90)
@@ -38,6 +39,12 @@ import pathlib
 import time
 import multiprocessing as mp
 from datetime import datetime
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "utils"))
+from load_env import load_dotenv
+
+load_dotenv()
+
 from abacusai import ApiClient
 
 _WINDOWS_INVALID = re.compile(r'[<>:"|?*]')
@@ -394,7 +401,9 @@ def export_conversation(
 def main():
     API_KEY = os.environ.get("ABACUS_API_KEY")
     if not API_KEY:
-        raise ValueError("ABACUS_API_KEY environment variable is required")
+        raise ValueError(
+            "ABACUS_API_KEY is required (set in the environment or in .env at the project root)"
+        )
 
     delay_seconds = float(os.environ.get("EXPORT_DELAY_SECONDS", "0"))
     max_retries = int(os.environ.get("EXPORT_MAX_RETRIES", "6"))

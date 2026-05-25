@@ -14,6 +14,12 @@ import sys
 import json
 import pathlib
 import time
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "utils"))
+from load_env import load_dotenv
+
+load_dotenv()
+
 from abacusai import ApiClient
 
 
