@@ -31,8 +31,11 @@ except Exception as e:
 
 
 def sanitize_filename(name: str, max_len: int = 80) -> str:
-    """Sanitize a string for use in filenames"""
-    return name.replace("/", "_").replace(" ", "_").replace(":", "-")[:max_len]
+    """Sanitize a string for use in filenames (cross-platform)."""
+    import re
+    name = name.replace("\\", "_").replace("/", "_").replace(" ", "_").replace(":", "-")
+    name = re.sub(r'[<>:"|?*]', "", name)
+    return name[:max_len]
 
 
 def export_chat_sessions():

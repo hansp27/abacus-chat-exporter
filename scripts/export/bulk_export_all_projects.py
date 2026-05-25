@@ -18,8 +18,12 @@ from abacusai import ApiClient
 
 
 def sanitize_filename(name: str, max_len: int = 80) -> str:
-    """Sanitize a string for use in filenames"""
-    return name.replace("/", "_").replace(" ", "_").replace(":", "-").replace("(", "").replace(")", "")[:max_len]
+    """Sanitize a string for use in filenames (cross-platform)."""
+    import re
+    name = name.replace("\\", "_").replace("/", "_").replace(" ", "_").replace(":", "-")
+    name = name.replace("(", "").replace(")", "")
+    name = re.sub(r'[<>:"|?*]', "", name)
+    return name[:max_len]
 
 
 def export_project_chats(client, project):
